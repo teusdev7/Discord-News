@@ -1,0 +1,23 @@
+name: Sugerir uma melhoria
+description: Proponha uma alteração no bot, na instalação ou na documentação.
+title: "[Melhoria] "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problema
+    attributes:
+      label: Qual problema você quer resolver?
+      description: Conte como usa o projeto sem incluir credenciais ou dados privados.
+    validations:
+      required: true
+  - type: textarea
+    id: resultado
+    attributes:
+      label: Como a mudança deveria funcionar?
+      description: Descreva o resultado esperado e um exemplo de uso.
+    validations:
+      required: true
+  - type: textarea
+    id: alternativas
+    attributes:
+      label: Que alternativas você já tentou?

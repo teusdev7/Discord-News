@@ -1,0 +1,54 @@
+name: Relatar um bug
+description: Algo falhou durante a instalação, a leitura do RSS ou a entrega no Discord.
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        As issues são públicas. Remova URLs de webhooks, tokens e identificadores de conta de textos e imagens.
+  - type: dropdown
+    id: etapa
+    attributes:
+      label: Em que etapa ocorreu o problema?
+      options:
+        - Instalação ou configuração
+        - Leitura do Medium
+        - Publicação na Cloudflare
+        - Agendamento
+        - Entrega no Discord
+        - Outra
+    validations:
+      required: true
+  - type: textarea
+    id: passos
+    attributes:
+      label: Como reproduzir
+      description: Informe o comando usado e os passos necessários. Use dados fictícios.
+    validations:
+      required: true
+  - type: textarea
+    id: esperado
+    attributes:
+      label: O que você esperava?
+    validations:
+      required: true
+  - type: textarea
+    id: observado
+    attributes:
+      label: O que aconteceu?
+      description: Inclua a mensagem de erro, se houver, depois de remover dados privados.
+    validations:
+      required: true
+  - type: input
+    id: ambiente
+    attributes:
+      label: Ambiente
+      description: Sistema operacional, versão do Node.js e versão do projeto ou commit.
+  - type: checkboxes
+    id: privacidade
+    attributes:
+      label: Antes de publicar
+      options:
+        - label: Revisei o relato e removi credenciais e dados privados.
+          required: true

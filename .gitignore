@@ -1,0 +1,15 @@
+node_modules/
+.wrangler/
+.dev.vars*
+.env*
+webhooks*.json
+!webhooks.exemplo.json
+*.local.*
+*.pem
+*.key
+*.log
+secrets*.json
+coverage/
+.DS_Store
+.vscode/
+.idea/
