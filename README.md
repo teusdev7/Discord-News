@@ -1,24 +1,34 @@
-# Notícias no Discord
+# Discord News
 
-[![Testes](https://github.com/teusdev7/medium-to-discord/actions/workflows/ci.yml/badge.svg)](https://github.com/teusdev7/medium-to-discord/actions/workflows/ci.yml)
+[![Testes](https://github.com/teusdev7/Discord-News/actions/workflows/ci.yml/badge.svg)](https://github.com/teusdev7/Discord-News/actions/workflows/ci.yml)
 [![Licença MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-blue)](LICENSE)
 
 Escolha as fontes que quer acompanhar e receba cada nova notícia como um link no Discord. O bot consulta **Medium, feeds RSS e Atom** e **sites indexados pelo Google Notícias**. Ele roda a cada minuto na Cloudflare, mesmo com o computador desligado.
 
-**[Relatar um bug](https://github.com/teusdev7/medium-to-discord/issues/new?template=bug.yml)** · [Sugerir uma melhoria](https://github.com/teusdev7/medium-to-discord/issues/new?template=melhoria.yml) · [Criar um fork](https://github.com/teusdev7/medium-to-discord/fork) · [Contribuir](CONTRIBUTING.md)
+**[Relatar um bug](https://github.com/teusdev7/Discord-News/issues/new?template=bug.yml)** · [Sugerir uma melhoria](https://github.com/teusdev7/Discord-News/issues/new?template=melhoria.yml) · [Criar um fork](https://github.com/teusdev7/Discord-News/fork) · [Contribuir](CONTRIBUTING.md)
 
 ## Experimente sem configurar o Discord
 
 Instale o Node.js 24 atualizado. Clone o projeto e veja a prévia no terminal.
 
 ```sh
-git clone https://github.com/teusdev7/medium-to-discord.git
-cd medium-to-discord
+git clone https://github.com/teusdev7/Discord-News.git
+cd Discord-News
 npm ci
 npm run previa
 ```
 
 Sem opções ou arquivo de fontes, o bot acompanha **somente o [blog oficial do Medium](https://medium.com/blog)**. A prévia não exige conta na Cloudflare, não lê webhooks e não envia mensagens.
+
+### Já tem uma cópia do projeto?
+
+Se você clonou o repositório original antes da mudança de nome, atualize o endereço na pasta existente. Se `origin` aponta para seu próprio fork, mantenha esse endereço.
+
+```sh
+git remote set-url origin https://github.com/teusdev7/Discord-News.git
+```
+
+O Worker continua com o nome `medium-to-discord` para preservar as instalações existentes. A mudança de nome do repositório dispensa uma nova ativação.
 
 ## Escolha as fontes
 
@@ -85,8 +95,8 @@ Para adicionar ou remover fontes ou canais, altere a lista local e repita a veri
 
 ## Contribua
 
-Para relatar um problema ou sugerir uma melhoria, consulte as [issues abertas](https://github.com/teusdev7/medium-to-discord/issues) e [abra uma issue](https://github.com/teusdev7/medium-to-discord/issues/new/choose) diretamente neste repositório. Você pode fazer isso sem criar um fork.
+Para relatar um problema ou sugerir uma melhoria, consulte as [issues abertas](https://github.com/teusdev7/Discord-News/issues) e [abra uma issue](https://github.com/teusdev7/Discord-News/issues/new/choose) diretamente neste repositório. Você pode fazer isso sem criar um fork.
 
-Para enviar código ou documentação, [crie um fork na sua conta](https://github.com/teusdev7/medium-to-discord/fork), faça as alterações em uma branch e abra uma pull request para a `main` deste projeto. O [guia de contribuição](CONTRIBUTING.md) mostra como clonar, testar e enviar a mudança.
+Para enviar código ou documentação, [crie um fork na sua conta](https://github.com/teusdev7/Discord-News/fork), faça as alterações em uma branch e abra uma pull request para a `main` deste projeto. O [guia de contribuição](CONTRIBUTING.md) mostra como clonar, testar e enviar a mudança.
 
 Distribuído sob a [licença MIT](LICENSE).

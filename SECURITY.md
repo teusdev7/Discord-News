@@ -2,7 +2,7 @@
 
 ## Relato privado
 
-Use [Report a vulnerability](https://github.com/teusdev7/medium-to-discord/security/advisories/new) para comunicar um problema de segurança ao mantenedor. Inclua a versão afetada, o impacto e as condições em que o problema aparece. Use dados fictícios e não anexe credenciais.
+Use [Report a vulnerability](https://github.com/teusdev7/Discord-News/security/advisories/new) para comunicar um problema de segurança ao mantenedor. Inclua a versão afetada, o impacto e as condições em que o problema aparece. Use dados fictícios e não anexe credenciais.
 
 O projeto recebe correções na versão atual da branch `main`.
 

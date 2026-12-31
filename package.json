@@ -1,12 +1,12 @@
 {
-  "name": "medium-to-discord",
+  "name": "discord-news",
   "version": "1.0.0",
   "description": "Envia notícias do Medium, RSS, Atom e Google Notícias ao Discord usando Cloudflare Workers.",
   "private": true,
   "license": "MIT",
   "type": "module",
-  "repository": "github:teusdev7/medium-to-discord",
-  "bugs": "https://github.com/teusdev7/medium-to-discord/issues",
+  "repository": "github:teusdev7/Discord-News",
+  "bugs": "https://github.com/teusdev7/Discord-News/issues",
   "engines": { "node": "^22.22.2 || ^24.15.0 || >=26" },
   "scripts": {
     "ativar": "node scripts/ativar.js",

@@ -56,7 +56,7 @@ async function main() {
     throw new Error("Não foi possível entrar na Cloudflare.");
   }
   // Somente o caminho temporário é passado ao Wrangler.
-  const dir = mkdtempSync(join(tmpdir(), "medium-to-discord-"));
+  const dir = mkdtempSync(join(tmpdir(), "discord-news-"));
   try {
     const path = join(dir, "secrets.json");
     writeFileSync(path, JSON.stringify({ DISCORD_CONFIG: config }), { mode: 0o600 });
