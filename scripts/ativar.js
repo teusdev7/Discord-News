@@ -5,7 +5,6 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import password from "@inquirer/password";
 import { maxChannels, validateWebhooks, webhookUrl } from "../src/discord.js";
-import { getPosts } from "../src/medium.js";
 import { options } from "./opcoes.js";
 
 const cli = fileURLToPath(new URL("../node_modules/wrangler/bin/wrangler.js", import.meta.url));
@@ -40,12 +39,16 @@ async function readWebhooks() {
 }
 
 async function main() {
-  const { profile, source, checkOnly } = options();
-  console.log("Acompanhando " + source.label + ".");
-  const posts = await getPosts(source);
-  console.log("O RSS contém " + posts.length + " artigos.");
+  const { sources, checkOnly } = options();
+  for (const source of sources) {
+    const posts = await source.getPosts();
+    console.log(source.label + " · " + posts.length + (posts.length === 1 ? " artigo." : " artigos."));
+  }
   const webhooks = await validateWebhooks(await readWebhooks());
-  console.log("O Discord confirmou " + webhooks.length + " destino(s). Nenhuma mensagem de teste enviada.");
+  const count = webhooks.length;
+  console.log("O Discord confirmou " + count + (count === 1 ? " destino." : " destinos.") + " Nenhuma mensagem de teste enviada.");
+  const config = JSON.stringify({ sources, since: Date.now(), webhooks });
+  if (Buffer.byteLength(config) > 5 * 1024) throw new Error("A configuração excede 5 KiB. Reduza as fontes ou os destinos.");
   if (checkOnly) return;
 
   if (!wrangler("whoami", "--json") &&
@@ -56,9 +59,7 @@ async function main() {
   const dir = mkdtempSync(join(tmpdir(), "medium-to-discord-"));
   try {
     const path = join(dir, "secrets.json");
-    writeFileSync(path, JSON.stringify({
-      DISCORD_CONFIG: JSON.stringify({ profile, since: Date.now(), webhooks }),
-    }), { mode: 0o600 });
+    writeFileSync(path, JSON.stringify({ DISCORD_CONFIG: config }), { mode: 0o600 });
     if (!wrangler("deploy", "--secrets-file", path)) throw new Error("A publicação não foi concluída.");
     console.log("Bot publicado. Acompanhe as próximas consultas com npm run logs.");
   } finally {
