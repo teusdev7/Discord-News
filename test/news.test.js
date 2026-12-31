@@ -6,7 +6,6 @@ import test from "node:test";
 import { convertV4MiniflareOptions, Miniflare } from "miniflare";
 import { destinations, maxChannels, send, validateWebhooks, webhookUrl } from "../src/discord.js";
 import { parseFeed, sourceFor } from "../src/medium.js";
-import { options } from "../scripts/opcoes.js";
 
 const config = JSON.parse(readFileSync("wrangler.jsonc", "utf8"));
 // Destinos fictícios. O simulador intercepta as requisições de saída.
@@ -22,10 +21,8 @@ const since = Date.parse("2026-12-01T12:00:00Z");
 const urls = webhooks.map(({ url }) => webhookUrl(url) + "?wait=true");
 
 test("o blog é padrão e um perfil opcional aceita o nome com ou sem @", () => {
-  assert.equal(options([]).source.key, "blog");
-  assert.equal(options(["--perfil", "@Autor"]).source.key, sourceFor("autor").key);
-  assert.equal(options(["--verificar"]).checkOnly, true);
-  assert.throws(() => options(["--perfil"]));
+  assert.equal(sourceFor().key, "blog");
+  assert.equal(sourceFor("@Autor").key, sourceFor("autor").key);
   assert.throws(() => sourceFor("https://example.org"));
   assert.throws(() => sourceFor("../autor"));
   const xml = feed(2).replace("medium.com/blog", "medium.com/@Autor");
@@ -101,7 +98,7 @@ test("tratamento de limite do Discord e erro de conexão não revela o webhook",
 });
 
 // O simulador usa o Worker empacotado, com armazenamento SQLite e HTTP interceptado.
-async function simulate(t, http, { directory, time, activated = since, targets = webhooks, profile } = {}) {
+async function simulate(t, http, { directory, time, activated = since, targets = webhooks, profile, sources } = {}) {
   const bundle = readFileSync(".wrangler/build/worker.js", "utf8");
   const mf = new Miniflare(convertV4MiniflareOptions({
     modules: true,
@@ -110,7 +107,7 @@ async function simulate(t, http, { directory, time, activated = since, targets =
     cf: false,
     resourcePersistencePath: directory,
     durableObjects: { NEWS: { className: "News", useSQLite: true } },
-    bindings: { DISCORD_CONFIG: JSON.stringify({ profile, since: activated, webhooks: targets }) },
+    bindings: { DISCORD_CONFIG: JSON.stringify({ profile, sources, since: activated, webhooks: targets }) },
     outboundService: http,
   }));
   t.after(() => mf.dispose());
@@ -197,5 +194,96 @@ test("reiniciar preserva a fila e a data original de ativação", async t => {
     xml = feed(3, 2);
     await poll();
     assert.deepEqual(sent.toSorted(), [...urls, ...urls].sort());
+  });
+});
+
+const newspaper = { tipo: "feed", url: "https://jornal.example/rss" };
+const magazine = { tipo: "feed", url: "https://revista.example/atom" };
+const publication = new Date(since + 60_000).toISOString();
+const newspaperXml = `<rss><channel>
+  <item><guid>2</guid><link>https://jornal.example/a</link><pubDate>${publication}</pubDate></item>
+  <item><link>https://jornal.example/antigo</link><pubDate>${new Date(since - 1).toISOString()}</pubDate></item>
+</channel></rss>`;
+const magazineXml = `<feed xmlns="http://www.w3.org/2005/Atom"><entry>
+  <id>2</id><link href="/b"/><updated>${publication}</updated>
+</entry></feed>`;
+
+test("o cron combina Medium, RSS e Atom com IDs iguais e isola a queda de um site", async t => {
+  const sent = [];
+  let available = false;
+  const poll = await simulate(t, async request => {
+    if (request.url === newspaper.url) return new Response(newspaperXml);
+    if (request.url === magazine.url) return available ? new Response(magazineXml) : new Response(null, { status: 503 });
+    if (request.method === "GET") return new Response(feed(2));
+    sent.push({ url: request.url, content: (await request.json()).content });
+    return Response.json({ id: "123" });
+  }, { sources: [{ tipo: "medium" }, newspaper, magazine] });
+
+  await poll();
+  assert.equal(sent.length, urls.length * 2);
+  available = true;
+  await poll();
+  await poll();
+  for (const url of urls) {
+    assert.deepEqual(sent.filter(item => item.url === url).map(item => item.content).sort(), [
+      "https://jornal.example/a", "https://revista.example/post-2?extra=1", "https://revista.example/b",
+    ].sort());
+  }
+});
+
+test("reordenar as fontes mantém o histórico e retoma só a entrega pendente durante falha do RSS", async t => {
+  const directory = mkdtempSync(join(tmpdir(), "news-sources-"));
+  t.after(() => rmSync(directory, { recursive: true, force: true }));
+  const sent = [];
+  await t.test("duas fontes externas, uma entrega pendente", async step => {
+    const poll = await simulate(step, async request => {
+      if (request.url === newspaper.url) return new Response(newspaperXml);
+      if (request.url === magazine.url) return new Response(magazineXml);
+      const { content } = await request.json();
+      if (request.url === urls[0] && content === "https://jornal.example/a") return new Response(null, { status: 503 });
+      sent.push(content);
+      return Response.json({ id: "123" });
+    }, { sources: [newspaper, magazine], directory, time: since + 120_000 });
+    await poll();
+    assert.equal(sent.length, urls.length * 2 - 1);
+  });
+  await t.test("a revista não se repete e o jornal sai da fila mesmo indisponível", async step => {
+    const poll = await simulate(step, async request => {
+      if (request.url === magazine.url) return new Response(magazineXml);
+      if (request.url === newspaper.url) return new Response(null, { status: 503 });
+      sent.push((await request.json()).content);
+      return Response.json({ id: "456" });
+    }, { sources: [magazine, newspaper], directory, time: since + 300_000, activated: since + 200_000 });
+    await poll();
+    assert.equal(sent.length, urls.length * 2);
+    assert.equal(sent.at(-1), "https://jornal.example/a");
+  });
+});
+
+test("adicionar um site preserva o início do perfil antigo sem importar o histórico do novo site", async t => {
+  const directory = mkdtempSync(join(tmpdir(), "news-migration-"));
+  t.after(() => rmSync(directory, { recursive: true, force: true }));
+  const sent = [];
+  let xml = feed(2).replace("medium.com/blog", "medium.com/@autor");
+  const http = async request => {
+    if (request.url.startsWith("https://news.google.com/")) return new Response(newspaperXml);
+    if (request.method === "GET") return new Response(xml);
+    sent.push((await request.json()).content);
+    return Response.json({ id: "123" });
+  };
+
+  await t.test("configuração antiga sem lista de fontes", async step => {
+    const poll = await simulate(step, http, { directory, profile: "autor", time: since + 90_000 });
+    await poll();
+    assert.equal(sent.length, urls.length);
+  });
+
+  await t.test("perfil mantido e nova seção do LinkedIn", async step => {
+    xml = feed(3, 2).replace("medium.com/blog", "medium.com/@autor");
+    const sources = [{ tipo: "site", url: "linkedin.com/news/story" }, { tipo: "medium", perfil: "@AUTOR" }];
+    const poll = await simulate(step, http, { directory, sources, activated: since + 180_000, time: since + 190_000 });
+    await poll();
+    assert.equal(sent.length, urls.length * 2);
+    assert.ok(sent.slice(urls.length).every(link => link.includes("/post-3?")));
   });
 });
