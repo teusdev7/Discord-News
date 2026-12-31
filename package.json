@@ -1,7 +1,7 @@
 {
   "name": "medium-to-discord",
   "version": "1.0.0",
-  "description": "Publica links de novos artigos do Medium em canais do Discord usando Cloudflare Workers.",
+  "description": "Envia notícias do Medium, RSS, Atom e Google Notícias ao Discord usando Cloudflare Workers.",
   "private": true,
   "license": "MIT",
   "type": "module",

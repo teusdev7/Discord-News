@@ -24,11 +24,24 @@ Os testes usam o runtime local do Cloudflare Workers, SQLite temporário e respo
 
 | Arquivo | Responsabilidade |
 | --- | --- |
-| `src/medium.js` | Escolha da fonte, leitura do RSS e normalização dos artigos. |
+| `src/sources.js` | Validação da lista, criação das fontes e detecção de URLs repetidas. |
+| `src/feed-parser.js` | Leitura dos campos do XML de RSS e Atom. |
+| `src/feed.js` | Consulta HTTPS, normalização dos links, datas e identificadores. |
+| `src/medium.js` | Perfis, origem do RSS e identificadores permanentes do Medium. |
+| `src/site.js` | Busca por domínio ou seção no Google Notícias. |
 | `src/discord.js` | Validação de destinos, envio e limites de requisições. |
 | `src/worker.js` | Agendamento, histórico e filas de entrega. |
 | `scripts/` | Configuração, prévia e publicação. |
-| `test/news.test.js` | Testes de leitura, entrega e recuperação após falhas. |
+| `test/feeds.test.js` | Formatos de feed, redirecionamentos e erros de leitura. |
+| `test/sources.test.js` | Validação e reconstrução de fontes, incluindo a busca por site. |
+| `test/cli.test.js` | Arquivo local, exemplos e opções de terminal. |
+| `test/news.test.js` | Integração do Worker com as filas, o Discord simulado e a recuperação após falhas. |
+
+## Adicione uma fonte
+
+Para acompanhar um site que publica RSS ou Atom, basta incluir a URL em `fontes.local.json`. Para uma seção indexada pelo Google Notícias, use o tipo `site`. Consulte os [exemplos](README.md#escolha-as-fontes).
+
+Se uma integração exigir regras próprias, siga o exemplo de `MediumSource` e `SiteSource`. Reutilize `FeedSource`, preserve uma chave estável para o histórico e implemente `toJSON()` com os campos necessários para reconstruir a fonte. Registre a configuração em `src/sources.js` e as opções de terminal em `scripts/opcoes.js`. Cubra a leitura e a reativação com dados fictícios.
 
 ## Envie uma pull request
 
