@@ -2,21 +2,21 @@
 
 ## Relate um problema
 
-Você pode [abrir uma issue no projeto original](https://github.com/teusdev7/medium-to-discord/issues/new/choose) sem criar um fork. Use o fork para propor mudanças em código ou documentação.
+Você pode [abrir uma issue no projeto original](https://github.com/teusdev7/Discord-News/issues/new/choose) sem criar um fork. Use o fork para propor mudanças em código ou documentação.
 
-Pesquise nas [issues](https://github.com/teusdev7/medium-to-discord/issues) para ver se já existe um relato. Se encontrar o mesmo problema, acrescente detalhes que ajudem a reproduzi-lo.
+Pesquise nas [issues](https://github.com/teusdev7/Discord-News/issues) para ver se já existe um relato. Se encontrar o mesmo problema, acrescente detalhes que ajudem a reproduzi-lo.
 
-Ao [abrir um bug](https://github.com/teusdev7/medium-to-discord/issues/new?template=bug.yml), inclua o comando executado, o resultado esperado e o comportamento observado. Substitua dados reais por exemplos fictícios. Use o [canal privado](SECURITY.md) para problemas de segurança.
+Ao [abrir um bug](https://github.com/teusdev7/Discord-News/issues/new?template=bug.yml), inclua o comando executado, o resultado esperado e o comportamento observado. Substitua dados reais por exemplos fictícios. Use o [canal privado](SECURITY.md) para problemas de segurança.
 
-Para propor uma mudança que afete a configuração ou o funcionamento do bot, vale discutir a ideia em uma [issue de melhoria](https://github.com/teusdev7/medium-to-discord/issues/new?template=melhoria.yml) antes de implementá-la.
+Para propor uma mudança que afete a configuração ou o funcionamento do bot, vale discutir a ideia em uma [issue de melhoria](https://github.com/teusdev7/Discord-News/issues/new?template=melhoria.yml) antes de implementá-la.
 
 ## Crie e clone seu fork
 
-Abra [Criar um fork](https://github.com/teusdev7/medium-to-discord/fork), escolha sua conta como proprietária e confirme em **Create fork**. Substitua `SEU_USUARIO` pelo seu nome de usuário do GitHub para clonar a cópia.
+Abra [Criar um fork](https://github.com/teusdev7/Discord-News/fork), escolha sua conta como proprietária e confirme em **Create fork**. Substitua `SEU_USUARIO` pelo seu nome de usuário do GitHub para clonar a cópia.
 
 ```sh
-git clone https://github.com/SEU_USUARIO/medium-to-discord.git
-cd medium-to-discord
+git clone https://github.com/SEU_USUARIO/Discord-News.git
+cd Discord-News
 ```
 
 Se já tiver uma cópia local, use **Sync fork** no GitHub. Na pasta do projeto, atualize a branch com `git switch main` e `git pull --ff-only`.
@@ -59,7 +59,7 @@ Se uma integração exigir regras próprias, siga o exemplo de `MediumSource` e 
 1. Mantenha a alteração focada em um problema. Para correções, inclua um teste que reproduza a falha.
 2. Execute `npm test` e confira os arquivos com `git diff` e `git status`.
 3. Faça os commits na sua branch e envie-a ao seu fork com `git push -u origin corrigir-entrega`. Ajuste o nome se usou outra branch.
-4. Abra a [comparação de branches](https://github.com/teusdev7/medium-to-discord/compare) e escolha **compare across forks**. Em **base repository**, selecione `teusdev7/medium-to-discord` e a branch `main`. Em **head repository**, escolha seu fork e a branch `corrigir-entrega`.
+4. Abra a [comparação de branches](https://github.com/teusdev7/Discord-News/compare) e escolha **compare across forks**. Em **base repository**, selecione `teusdev7/Discord-News` e a branch `main`. Em **head repository**, escolha seu fork e a branch `corrigir-entrega`.
 5. Confira o diff e clique em **Create pull request**. Explique como testar a mudança. Se ela resolver uma issue, inclua `Closes #123` com o número correspondente.
 
 Acompanhe os testes na aba **Checks** da pull request. O mantenedor revisa a proposta antes da integração. Se houver pedidos de mudança, envie novos commits para a mesma branch.
