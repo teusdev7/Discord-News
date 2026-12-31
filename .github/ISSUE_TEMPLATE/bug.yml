@@ -1,5 +1,5 @@
 name: Relatar um bug
-description: Algo falhou durante a instalação, a leitura do RSS ou a entrega no Discord.
+description: Algo falhou durante a instalação, a leitura de uma fonte ou a entrega no Discord.
 title: "[Bug] "
 labels: ["bug"]
 body:
@@ -13,7 +13,7 @@ body:
       label: Em que etapa ocorreu o problema?
       options:
         - Instalação ou configuração
-        - Leitura do Medium
+        - Leitura de fontes (Medium, RSS, Atom ou Google Notícias)
         - Publicação na Cloudflare
         - Agendamento
         - Entrega no Discord

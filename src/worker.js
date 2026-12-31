@@ -1,12 +1,14 @@
 import { DurableObject } from "cloudflare:workers";
 import { destinations, send } from "./discord.js";
-import { getPosts, sourceFor } from "./medium.js";
+import { sourcesFor } from "./sources.js";
 
 function settings(env) {
   try {
-    const { profile, since, webhooks } = JSON.parse(env.DISCORD_CONFIG);
+    const { profile, sources, since, webhooks } = JSON.parse(env.DISCORD_CONFIG);
     if (!Number.isSafeInteger(since) || since <= 0) throw new Error();
-    return { source: sourceFor(profile), since, targets: destinations(webhooks) };
+    // Instalações anteriores usavam somente o campo profile.
+    const specs = sources === undefined ? [{ tipo: "medium", perfil: profile }] : sources;
+    return { sources: sourcesFor(specs), since, targets: destinations(webhooks) };
   } catch {
     // Não inclua trechos do segredo nos logs se o JSON estiver incompleto.
     throw new Error("Configuração inválida. Execute npm run ativar.");
@@ -16,11 +18,12 @@ function settings(env) {
 export class News extends DurableObject {
   #busy = false;
 
-  async poll() {
+  async poll(index = 0) {
     if (this.#busy) return;
     this.#busy = true;
     try {
-      const { source, since, targets } = settings(this.env);
+      const { sources, since, targets } = settings(this.env);
+      const source = sources[index];
       const kv = this.ctx.storage.kv;
       // A fila acompanha o canal mesmo se a ordem dos webhooks mudar.
       if (kv.get("version") !== since) {
@@ -30,24 +33,22 @@ export class News extends DurableObject {
         console.log("Destinos configurados", { canais: targets.length });
       }
 
-      let posts;
-      let feedError;
-      try {
-        posts = await getPosts(source);
-      } catch (error) {
-        feedError = error;
-      }
+      const posts = await source.getPosts().catch(error => {
+        console.error(error.message);
+        return null;
+      });
       const starts = kv.get("starts");
       if (posts) this.#enqueue(posts, starts);
 
-      // O Discord pode receber entregas pendentes durante uma falha do Medium.
+      // As entregas pendentes continuam mesmo se a fonte estiver fora do ar.
       const counts = await Promise.all(targets.map((target, index) =>
         this.#deliver(target, index + 1, starts[target.channel])));
       console.log("Consulta concluída", {
+        fonte: source.label,
         artigos: posts?.length ?? 0,
         envios: counts.reduce((sum, n) => sum + n, 0),
       });
-      if (feedError) throw feedError;
+      return posts !== null;
     } finally {
       this.#busy = false;
     }
@@ -96,7 +97,17 @@ export class News extends DurableObject {
 
 export default {
   async scheduled(_event, env) {
-    const { source } = settings(env);
-    await env.NEWS.getByName(source.key).poll();
+    const { sources } = settings(env);
+    // A identidade da fonte independe da posição na lista. Cada fila
+    // continua disponível ao reordenar as fontes ou atualizar os destinos.
+    const results = await Promise.all(sources.map(async (source, index) => {
+      try {
+        return await env.NEWS.getByName(source.key).poll(index);
+      } catch {
+        console.error("Falha no processamento da fonte", index + 1, source.label);
+        return false;
+      }
+    }));
+    if (results.every(result => result === false)) throw new Error("Nenhuma fonte pôde ser consultada.");
   },
 };

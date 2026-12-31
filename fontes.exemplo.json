@@ -1,0 +1,9 @@
+{
+  "fontes": [
+    { "tipo": "medium" },
+    { "tipo": "feed", "url": "https://g1.globo.com/rss/g1/" },
+    { "tipo": "feed", "url": "https://www.theverge.com/rss/index.xml" },
+    { "tipo": "feed", "url": "https://rss.nytimes.com/services/xml/rss/nyt/HomePage.xml" },
+    { "tipo": "site", "url": "linkedin.com/news/story" }
+  ]
+}

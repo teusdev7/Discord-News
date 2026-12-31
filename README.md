@@ -1,72 +1,92 @@
-# Medium to Discord
+# Notícias no Discord
 
 [![Testes](https://github.com/teusdev7/medium-to-discord/actions/workflows/ci.yml/badge.svg)](https://github.com/teusdev7/medium-to-discord/actions/workflows/ci.yml)
 [![Licença MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-blue)](LICENSE)
 
-Envie novos artigos do Medium para canais do Discord. O bot consulta o RSS a cada minuto na Cloudflare e publica um link por mensagem. Depois da ativação, você pode desligar o computador.
+Escolha as fontes que quer acompanhar e receba cada nova notícia como um link no Discord. O bot consulta **Medium, feeds RSS e Atom** e **sites indexados pelo Google Notícias**. Ele roda a cada minuto na Cloudflare, mesmo com o computador desligado.
 
-**[Relatar um bug](https://github.com/teusdev7/medium-to-discord/issues/new?template=bug.yml)** · [Sugerir uma melhoria](https://github.com/teusdev7/medium-to-discord/issues/new?template=melhoria.yml) · [Contribuir](CONTRIBUTING.md)
+**[Relatar um bug](https://github.com/teusdev7/medium-to-discord/issues/new?template=bug.yml)** · [Sugerir uma melhoria](https://github.com/teusdev7/medium-to-discord/issues/new?template=melhoria.yml) · [Criar um fork](https://github.com/teusdev7/medium-to-discord/fork) · [Contribuir](CONTRIBUTING.md)
 
-## Comece pelos webhooks
+## Experimente sem configurar o Discord
 
-Você precisa de uma conta na Cloudflare, do Node.js 24 atualizado e de permissão para gerenciar webhooks nos canais de destino. Cada instalação usa a conta e os webhooks de quem a configura.
-
-1. No Discord, abra **Configurações do servidor → Integrações → Webhooks**.
-2. Crie um [webhook](https://support.discord.com/hc/pt-br/articles/228383668-Usando-Webhooks) para cada canal de texto. Escolha o canal, defina o nome que aparecerá nas mensagens e salve.
-3. Copie as URLs e guarde-as em local privado. Você pode usar de 1 a 10 canais, inclusive em servidores diferentes.
-
-## Instale e ative
+Instale o Node.js 24 atualizado. Clone o projeto e veja a prévia no terminal.
 
 ```sh
 git clone https://github.com/teusdev7/medium-to-discord.git
 cd medium-to-discord
 npm ci
-npm run ativar
+npm run previa
 ```
 
-Cole um webhook por vez no terminal. A entrada fica oculta. Depois do último, pressione Enter com o campo vazio. Na primeira execução, o Wrangler abre o navegador para você autorizar a publicação na Cloudflare.
+Sem opções ou arquivo de fontes, o bot acompanha **somente o [blog oficial do Medium](https://medium.com/blog)**. A prévia não exige conta na Cloudflare, não lê webhooks e não envia mensagens.
 
-Por padrão, o bot acompanha o **[blog oficial do Medium](https://medium.com/blog)**. Para acompanhar um autor, use o comando abaixo no lugar de `npm run ativar`. Troque `nome-do-autor` pelo identificador do perfil.
+## Escolha as fontes
+
+Use de **1 a 10 fontes**. Para salvar a seleção, copie [fontes.exemplo.json](fontes.exemplo.json) para `fontes.local.json`, ao lado de `package.json`. Deixe na lista apenas as fontes desejadas. Por exemplo, para combinar o Medium, o New York Times e o LinkedIn Notícias, use o seguinte conteúdo.
+
+```json
+{
+  "fontes": [
+    { "tipo": "medium" },
+    { "tipo": "feed", "url": "https://rss.nytimes.com/services/xml/rss/nyt/HomePage.xml" },
+    { "tipo": "site", "url": "linkedin.com/news/story" }
+  ]
+}
+```
+
+Remova a entrada do Medium se quiser acompanhar apenas outros sites. Para trocar o blog por um autor, use `{ "tipo": "medium", "perfil": "nome-do-autor" }`. O nome pode incluir `@`.
+
+| Fonte | Como configurar | Exemplo |
+| --- | --- | --- |
+| Medium | `medium` com `perfil` opcional | [Blog](https://medium.com/blog) ou autor |
+| G1 | `feed` com URL do RSS | [Últimas notícias](https://g1.globo.com/rss/g1/) |
+| Tecnoblog | `feed` com URL do RSS | [Tecnologia](https://tecnoblog.net/feed/) |
+| The Verge | `feed` com URL do Atom | [Notícias](https://www.theverge.com/rss/index.xml) |
+| The New York Times | `feed` com URL da seção | [Capa](https://rss.nytimes.com/services/xml/rss/nyt/HomePage.xml) ou [Tecnologia](https://rss.nytimes.com/services/xml/rss/nyt/Technology.xml) |
+| LinkedIn Notícias | `site` com `linkedin.com/news/story` | [Resultados públicos via Google Notícias](https://news.google.com/rss/search?q=site%3Alinkedin.com%2Fnews%2Fstory&hl=pt-BR&gl=BR&ceid=BR%3Apt-419) |
+
+**Para adicionar outro site**, procure o RSS ou Atom da editoria e informe a URL HTTPS do XML em `feed`. Se só tiver o domínio ou o caminho de uma seção, use `site`. Essa opção faz uma busca no Google Notícias, em português do Brasil. A cobertura e a atualização dependem da indexação. Os links passam pelo Google e o leitor pode precisar de uma assinatura ou login no destino. O bot não acessa sua conta, a linha do tempo personalizada ou publicações privadas do LinkedIn.
+
+### Opções no terminal
+
+`previa`, `verificar` e `ativar` aceitam as mesmas opções. Qualquer opção de fonte **substitui a lista inteira naquele comando**. Sem opções de fonte, o bot lê `fontes.local.json` e só usa o padrão se o arquivo estiver ausente. Uma prévia não muda a configuração publicada.
 
 ```sh
-npm run ativar -- --perfil nome-do-autor
+# Um autor do Medium
+npm run previa -- --perfil nome-do-autor
+
+# Apenas o New York Times e o LinkedIn Notícias
+npm run previa -- --feed https://rss.nytimes.com/services/xml/rss/nyt/HomePage.xml --site linkedin.com/news/story
+
+# Blog padrão do Medium e dois feeds externos
+npm run previa -- --medium --feed https://g1.globo.com/rss/g1/ --feed https://www.theverge.com/rss/index.xml
 ```
 
-Uma instalação acompanha uma fonte por vez. Se reconfigurar os canais de um perfil, repita a opção `--perfil`. A ativação substitui a lista de destinos do Worker `medium-to-discord` na conta selecionada.
+Pode repetir `--perfil`, `--feed` e `--site`. Use aspas em URLs com parâmetros. A opção `--medium` inclui o blog padrão.
 
-> A configuração inicial ignora os artigos anteriores à ativação. O bot só envia links novos. Não há mensagem de teste nos canais.
+## Ative no Discord
 
-## Confira o funcionamento
+1. Crie uma conta na Cloudflare. No Discord, abra **Configurações do servidor → Integrações → Webhooks** e crie um [webhook](https://support.discord.com/hc/pt-br/articles/228383668-Usando-Webhooks) por canal de texto. Selecione de 1 a 10 canais distintos, inclusive em servidores diferentes.
+2. Confira a seleção com `npm run previa`. Execute `npm run verificar` para validar as fontes e os webhooks sem publicar. Cole uma URL por vez no campo oculto. Pressione Enter em branco para terminar.
+3. Execute `npm run ativar` com a mesma seleção e a lista completa de webhooks. Autorize o Wrangler pelo navegador se solicitado. A ativação publica o Worker `medium-to-discord` na sua conta e substitui a configuração anterior. Uma fonte inválida interrompe a ativação antes da publicação.
+4. Acompanhe com `npm run logs`. O primeiro [agendamento](https://developers.cloudflare.com/workers/configuration/cron-triggers/) pode levar até 15 minutos. Cada linha `Consulta concluída` identifica a fonte, o total de artigos válidos e o número de envios confirmados.
 
-| Comando | O que faz |
-| --- | --- |
-| `npm run previa` | Lista os artigos disponíveis sem consultar o Discord. |
-| `npm run verificar` | Valida o RSS e os destinos sem publicar o Worker nem enviar mensagens. |
-| `npm run logs` | Mostra as próximas execuções do Worker ativo. Ctrl+C encerra a visualização. |
-| `npm test` | Compila o Worker e executa os testes locais com serviços simulados. |
+Se preferir, copie [webhooks.exemplo.json](webhooks.exemplo.json) para `webhooks.local.json` e preencha a lista `webhooks` com uma URL por item. O arquivo tem prioridade sobre o terminal. Os dois arquivos locais estão excluídos do Git. O segredo `DISCORD_CONFIG` armazena fontes, data de ativação e destinos na Cloudflare. **Guarde as URLs dos webhooks em local privado.** Consulte as [orientações de segurança](SECURITY.md).
 
-Os comandos `previa` e `verificar` também aceitam `-- --perfil nome-do-autor`.
-
-O primeiro [agendamento da Cloudflare](https://developers.cloudflare.com/workers/configuration/cron-triggers/) pode levar até 15 minutos para começar. Nos registros, `Consulta concluída` indica que o ciclo terminou. O campo `artigos` conta os itens lidos e `envios` conta as mensagens confirmadas pelo Discord.
+Para adicionar ou remover fontes ou canais, altere a lista local e repita a verificação e a ativação. Instalações antigas com `--perfil` continuam compatíveis. Repita o perfil na ativação ou registre-o no arquivo. Para pausar, remova o agendamento em **Workers & Pages → medium-to-discord → Settings → Triggers**. A próxima ativação restaura o gatilho.
 
 ## Como as entregas funcionam
 
-- Todos os destinos recebem os mesmos links. O Discord controla a exibição das prévias.
-- O bot identifica cada artigo pelo ID do Medium. Editar o título ou alterar a ordem dos webhooks não provoca um novo envio.
-- Um Durable Object com SQLite mantém uma fila por canal. Cada canal recebe até três artigos por ciclo, do mais antigo ao mais recente. Em caso de falha, o bot aumenta o intervalo entre tentativas e respeita os limites do Discord.
-- A consulta ocorre a cada minuto. O tempo até o aviso também depende da atualização do [RSS do Medium](https://help.medium.com/hc/en-us/articles/214874118-Using-RSS-feeds-of-profiles-publications-and-topics). Uma interrupção longa pode deixar artigos fora do feed antes da leitura.
-- Se a conexão cair depois que o Discord aceitar a mensagem e antes de confirmar o envio, a próxima tentativa poderá repetir o link.
-
-## Troque os canais ou pause o bot
-
-Execute a ativação novamente com a lista completa de webhooks. Se preferir um arquivo local, copie [webhooks.exemplo.json](webhooks.exemplo.json) para `webhooks.local.json` e preencha a lista `webhooks` com uma URL por item. Esse arquivo tem prioridade sobre o terminal e está excluído do Git.
-
-A ativação grava os destinos no segredo `DISCORD_CONFIG` da Cloudflare. Depois de publicar, remova a cópia local se não precisar mais dela. **Nunca envie webhooks em issues, pull requests ou capturas de tela.**
-
-Para pausar, abra **Workers & Pages → medium-to-discord → Settings → Triggers** na Cloudflare e remova o agendamento. Executar a ativação novamente restaura o gatilho.
+- Todos os canais recebem os mesmos links. A primeira ativação de uma fonte em um canal ignora artigos anteriores. O Discord controla a exibição das prévias.
+- O bot lê RSS com `channel/item` e Atom com `feed/entry`. Cada item precisa de um link HTTPS válido e de uma data em `pubDate`, `dc:date`, `published` ou `updated`. Itens inválidos são ignorados. A leitura falha se nenhum artigo for válido ou se o XML exceder 4 MiB.
+- Cada fonte tem seu próprio histórico no Durable Object com SQLite. O bot usa o ID permanente do Medium, o GUID do RSS, o ID do Atom ou, na ausência deles, a URL. Reordenar fontes ou webhooks preserva o histórico. Feeds diferentes que cobrem a mesma matéria podem enviar o mesmo link.
+- Em cada ciclo, a fila de cada fonte tenta entregar até três artigos por canal, em ordem de publicação. Uma falha no site deixa as outras fontes e as entregas pendentes em funcionamento. Em caso de falha no Discord, o bot aumenta o intervalo entre tentativas e respeita o limite informado pelo serviço.
+- Uma interrupção longa pode fazer um artigo sair do feed antes da leitura. Se a conexão cair após o Discord aceitar uma mensagem, a tentativa seguinte poderá repetir o link.
 
 ## Contribua
 
-Encontrou um erro? Consulte as [issues abertas](https://github.com/teusdev7/medium-to-discord/issues) e, se necessário, abra um relato com os passos para reproduzir o problema. Para enviar uma correção, siga o [guia de contribuição](CONTRIBUTING.md). Problemas que envolvam credenciais devem seguir as [orientações de segurança](SECURITY.md).
+Para relatar um problema ou sugerir uma melhoria, consulte as [issues abertas](https://github.com/teusdev7/medium-to-discord/issues) e [abra uma issue](https://github.com/teusdev7/medium-to-discord/issues/new/choose) diretamente neste repositório. Você pode fazer isso sem criar um fork.
+
+Para enviar código ou documentação, [crie um fork na sua conta](https://github.com/teusdev7/medium-to-discord/fork), faça as alterações em uma branch e abra uma pull request para a `main` deste projeto. O [guia de contribuição](CONTRIBUTING.md) mostra como clonar, testar e enviar a mudança.
 
 Distribuído sob a [licença MIT](LICENSE).
