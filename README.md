@@ -5,7 +5,7 @@
 
 Escolha as fontes que quer acompanhar e receba cada nova notícia como um link no Discord. O bot consulta **Medium, feeds RSS e Atom** e **sites indexados pelo Google Notícias**. Ele roda a cada minuto na Cloudflare, mesmo com o computador desligado.
 
-**[Relatar um bug](https://github.com/teusdev7/medium-to-discord/issues/new?template=bug.yml)** · [Sugerir uma melhoria](https://github.com/teusdev7/medium-to-discord/issues/new?template=melhoria.yml) · [Contribuir](CONTRIBUTING.md)
+**[Relatar um bug](https://github.com/teusdev7/medium-to-discord/issues/new?template=bug.yml)** · [Sugerir uma melhoria](https://github.com/teusdev7/medium-to-discord/issues/new?template=melhoria.yml) · [Criar um fork](https://github.com/teusdev7/medium-to-discord/fork) · [Contribuir](CONTRIBUTING.md)
 
 ## Experimente sem configurar o Discord
 
@@ -85,6 +85,8 @@ Para adicionar ou remover fontes ou canais, altere a lista local e repita a veri
 
 ## Contribua
 
-Execute `npm test` para compilar o Worker e rodar testes com serviços simulados. Consulte o [guia de contribuição](CONTRIBUTING.md) e as [issues abertas](https://github.com/teusdev7/medium-to-discord/issues).
+Para relatar um problema ou sugerir uma melhoria, consulte as [issues abertas](https://github.com/teusdev7/medium-to-discord/issues) e [abra uma issue](https://github.com/teusdev7/medium-to-discord/issues/new/choose) diretamente neste repositório. Você pode fazer isso sem criar um fork.
+
+Para enviar código ou documentação, [crie um fork na sua conta](https://github.com/teusdev7/medium-to-discord/fork), faça as alterações em uma branch e abra uma pull request para a `main` deste projeto. O [guia de contribuição](CONTRIBUTING.md) mostra como clonar, testar e enviar a mudança.
 
 Distribuído sob a [licença MIT](LICENSE).
